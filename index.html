@@ -46,7 +46,7 @@ const CORE=[
 {n:"Tycoon",e:"Supermarket Tycoon Empire: $2.2M за 30 дней"},
 {n:"Horde defense / TD",e:"Horde Rush: $679K, но D7 7.8%"},
 {n:"Рогалик",e:"Базовый жанр hybrid, в отчёте без цифр"},
-{n:"Физическая песочница",e:"TikTok: физические фейлы (#gilla, Gorilla Tag)",ts:1},
+{n:"Физическая песочница / ragdoll",e:"TikTok: физические фейлы (#gilla, Gorilla Tag)",ts:1},
 {n:"Кликер",e:"A Button, Just a Rock: загрузки без денег"},
 {n:"ASMR-ремонт",e:"Cozy Repair: $61K на 4.7M загрузок"},
 {n:"Flow-пазл",e:"Colony Flow: $8.3M за 30 дней",p:1},
@@ -57,10 +57,10 @@ const MECH=[
 {n:"мета-колода",e:"Castle Busters: деньги от колоды и лиг"},
 {n:"PvP-лиги",e:"Castle Busters"},
 {n:"драфт героев",e:"Draft Showdown"},
-{n:"пошаговая боёвка",e:"основа Tank Stars",ts:1},
+{n:"пошаговая боёвка",e:"пошаговые дуэли, артиллерия",ts:1},
 {n:"автобой",e:"Draft Showdown"},
-{n:"разрушаемость",e:"Castle Busters, стек Tank Stars",ts:1},
-{n:"баллистика",e:"стек Tank Stars",ts:1},
+{n:"разрушаемость",e:"Castle Busters, стек студии",ts:1},
+{n:"баллистика",e:"стек студии: снаряды, луки, пушки",ts:1},
 {n:"hook / поглощение врагов",e:"Butcher Hero"},
 {n:"волны зомби",e:"TikTok Top Ads: zombie idle defense"},
 {n:"оборона базы",e:"Horde Rush, The Tower"},
@@ -84,7 +84,7 @@ for(let i=0;i<mc;i++)if(!m[i])m[i]=pick(MECH,m);
 st.mech=m;st.lock.m=st.lock.m.map((v,i)=>i<mc?v:0);
 if(!st.lock.set||!st.set)st.set=pick(SET);
 render()}
-function card(k,label,val,ev,locked,ts){return `<div class="slot" role="button" tabindex="0" data-k="${k}" aria-pressed="${locked?'true':'false'}"><div class="lbl">${label}<span>${locked?'🔒':''}</span></div><div class="val">${val}${ts?'<span class="tag">наш стек</span>':''}</div><div class="ev">${ev}</div></div>`}
+function card(k,label,val,ev,locked,ts){return `<div class="slot" role="button" tabindex="0" data-k="${k}" aria-pressed="${locked?'true':'false'}"><div class="lbl">${label}<span>${locked?'🔒':''}</span></div><div class="val">${val}${ts?'<span class="tag">стек студии</span>':''}</div><div class="ev">${ev}</div></div>`}
 function render(){
 let h=card('core','Жанр core',st.core.n,st.core.e,st.lock.core,st.core.ts);
 st.mech.forEach((m,i)=>h+=card('m'+i,'Механика '+(i+1),m.n,m.e,st.lock.m[i],m.ts));
@@ -94,7 +94,7 @@ $('slots').querySelectorAll('.slot').forEach(el=>{const t=()=>{const k=el.datase
 $('pitch').textContent=`${st.core.n} с механикой ${st.mech.map(m=>m.n).join(' + ')}, сеттинг: ${st.set}`;
 const n=[st.core,...st.mech].filter(x=>x.ts).length;
 $('fit').className=st.core.p?'warn':'';
-$('fit').textContent=(n>=2?'Близко к стеку Tank Stars.':n===1?'Частично на нашем стеке.':'Новый стек для команды.')+(st.core.p?' Пазл в core: команде не подходит.':'')}
+$('fit').textContent=(n>=2?'Близко к стеку студии.':n===1?'Частично на стеке студии.':'Новый стек.')+(st.core.p?' Пазл в core: не берём.':'')}
 $('gen').onclick=gen;$('mc').onchange=gen;$('nopuz').onchange=gen;
 $('copy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($('pitch').textContent);$('copy').textContent='Скопировано';setTimeout(()=>$('copy').textContent='Скопировать',1200)};
 gen();
