@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Генератор идей прототипов</title>
+<style>
+:root{--bg:#fff;--card:#fff;--text:#1a1a1a;--muted:#6b6b6b;--border:rgba(0,0,0,.12);--accent:#2f6fde;--tagbg:#eeedfe;--tagtx:#3c3489;--warn:#a32d2d}
+@media (prefers-color-scheme:dark){:root{--bg:#191919;--card:#1f1f1f;--text:#ededed;--muted:#9a9a9a;--border:rgba(255,255,255,.14);--accent:#6ea0f0;--tagbg:#3c3489;--tagtx:#cecbf6;--warn:#f09595}}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.slot{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;cursor:pointer;min-width:0;user-select:none}
+.slot[aria-pressed="true"]{border:2px solid var(--accent);padding:11px 13px}
+.lbl{font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
+.val{font-size:16px;font-weight:500;margin:4px 0 2px}
+.ev{font-size:12px;color:var(--muted)}
+.tag{font-size:11px;padding:2px 8px;border-radius:8px;background:var(--tagbg);color:var(--tagtx);margin-left:6px;white-space:nowrap}
+#pitch{margin:14px 0 4px;font-size:17px;font-weight:500}
+#fit{font-size:13px;color:var(--muted);margin-bottom:12px}
+#fit.warn{color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+button,select{font:inherit;color:var(--text);background:transparent;border:1px solid var(--border);border-radius:8px;padding:7px 14px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+label{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.hint{font-size:12px;color:var(--muted);margin-top:10px}
+</style>
+</head>
+<body>
+<div id="slots"></div>
+<div id="pitch" aria-live="polite" aria-atomic="true"></div>
+<div id="fit"></div>
+<div class="row">
+<button id="gen">🎲 Сгенерировать</button>
+<button id="copy">Скопировать</button>
+<label><input type="checkbox" id="nopuz" checked> Без пазлов в core</label>
+<label for="mc">Механик <select id="mc"><option>1</option><option selected>2</option><option>3</option></select></label>
+</div>
+<div class="hint">Клик по карточке фиксирует её (синяя рамка), остальное перегенерируется. Данные — отчёт трендов от 25.12.2026.</div>
+<script>
+const CORE=[
+{n:"Idle RPG",e:"Butcher Hero: $9.9M за 30 дней, RpD $3.34"},
+{n:"PvP-артиллерия",e:"Castle Busters: $39.9M всего, D7 28%",ts:1},
+{n:"Idle-шутер",e:"Idle Cat Gunner: D7 32%, RpD $1.13"},
+{n:"Автобаттлер с драфтом",e:"Draft Showdown: $987K за 30 дней"},
+{n:"Tycoon",e:"Supermarket Tycoon Empire: $2.2M за 30 дней"},
+{n:"Horde defense / TD",e:"Horde Rush: $679K, но D7 7.8%"},
+{n:"Рогалик",e:"Базовый жанр hybrid, в отчёте без цифр"},
+{n:"Физическая песочница",e:"TikTok: физические фейлы (#gilla, Gorilla Tag)",ts:1},
+{n:"Кликер",e:"A Button, Just a Rock: загрузки без денег"},
+{n:"ASMR-ремонт",e:"Cozy Repair: $61K на 4.7M загрузок"},
+{n:"Flow-пазл",e:"Colony Flow: $8.3M за 30 дней",p:1},
+{n:"Сортировка / уборка",e:"Tidy Room: живёт на рекламе",p:1},
+{n:"Hole / поглощение",e:"Hole It 3D: $4.0M за 30 дней",p:1}];
+const MECH=[
+{n:"idle-прогресс",e:"Butcher Hero, Idle Cat Gunner"},
+{n:"мета-колода",e:"Castle Busters: деньги от колоды и лиг"},
+{n:"PvP-лиги",e:"Castle Busters"},
+{n:"драфт героев",e:"Draft Showdown"},
+{n:"пошаговая боёвка",e:"основа Tank Stars",ts:1},
+{n:"автобой",e:"Draft Showdown"},
+{n:"разрушаемость",e:"Castle Busters, стек Tank Stars",ts:1},
+{n:"баллистика",e:"стек Tank Stars",ts:1},
+{n:"hook / поглощение врагов",e:"Butcher Hero"},
+{n:"волны зомби",e:"TikTok Top Ads: zombie idle defense"},
+{n:"оборона базы",e:"Horde Rush, The Tower"},
+{n:"магнит / сбор лута",e:"идея Magnet Scrapyard"},
+{n:"кража у соседей",e:"Steal An Egg: загрузки"},
+{n:"постройка своего дома",e:"TikTok Top Ads: «построй дом», 240K"},
+{n:"«выбери героя»",e:"TikTok Top Ads: 90K"},
+{n:"launch-апгрейд",e:"запусти, улучши, повтори"},
+{n:"коллекция",e:"hybrid-мета"},
+{n:"сезонный пропуск",e:"hybrid-мета"},
+{n:"итоги / рейтинг",e:"TikTok: #spotifywrapped"}];
+const SET=["свалка","замок","кухня","космос","зомби-апокалипсис","котики","пустыня","подводный мир","средневековье","мегаполис","ферма","Хэллоуин"];
+const st={core:null,mech:[],set:null,lock:{core:0,set:0,m:[0,0,0]}};
+const $=id=>document.getElementById(id);
+const pick=(a,ex=[])=>{const f=a.filter(x=>!ex.includes(x));return f[Math.floor(Math.random()*f.length)]};
+function gen(){
+const np=$('nopuz').checked,mc=+$('mc').value;
+if(!st.lock.core||!st.core||(np&&st.core.p))st.core=pick(CORE.filter(c=>!(np&&c.p)));
+const m=[];for(let i=0;i<mc;i++)m.push(st.lock.m[i]&&st.mech[i]?st.mech[i]:null);
+for(let i=0;i<mc;i++)if(!m[i])m[i]=pick(MECH,m);
+st.mech=m;st.lock.m=st.lock.m.map((v,i)=>i<mc?v:0);
+if(!st.lock.set||!st.set)st.set=pick(SET);
+render()}
+function card(k,label,val,ev,locked,ts){return `<div class="slot" role="button" tabindex="0" data-k="${k}" aria-pressed="${locked?'true':'false'}"><div class="lbl">${label}<span>${locked?'🔒':''}</span></div><div class="val">${val}${ts?'<span class="tag">наш стек</span>':''}</div><div class="ev">${ev}</div></div>`}
+function render(){
+let h=card('core','Жанр core',st.core.n,st.core.e,st.lock.core,st.core.ts);
+st.mech.forEach((m,i)=>h+=card('m'+i,'Механика '+(i+1),m.n,m.e,st.lock.m[i],m.ts));
+h+=card('set','Сеттинг',st.set,'для креатива',st.lock.set);
+$('slots').innerHTML=h;
+$('slots').querySelectorAll('.slot').forEach(el=>{const t=()=>{const k=el.dataset.k;if(k==='core')st.lock.core^=1;else if(k==='set')st.lock.set^=1;else st.lock.m[+k.slice(1)]^=1;render()};el.onclick=t;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}}});
+$('pitch').textContent=`${st.core.n} с механикой ${st.mech.map(m=>m.n).join(' + ')}, сеттинг: ${st.set}`;
+const n=[st.core,...st.mech].filter(x=>x.ts).length;
+$('fit').className=st.core.p?'warn':'';
+$('fit').textContent=(n>=2?'Близко к стеку Tank Stars.':n===1?'Частично на нашем стеке.':'Новый стек для команды.')+(st.core.p?' Пазл в core: команде не подходит.':'')}
+$('gen').onclick=gen;$('mc').onchange=gen;$('nopuz').onchange=gen;
+$('copy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($('pitch').textContent);$('copy').textContent='Скопировано';setTimeout(()=>$('copy').textContent='Скопировать',1200)};
+gen();
+</script>
+</body>
+</html>
